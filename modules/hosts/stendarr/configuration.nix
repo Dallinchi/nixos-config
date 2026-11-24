@@ -17,6 +17,7 @@
       self.modules.nixos.scripts
       self.modules.nixos.desktop 
       self.modules.nixos.stylix 
+      self.modules.nixos.earlyoom 
 
       self.modules.nixos.minecraft-servers
       self.modules.nixos.prismlauncher
@@ -102,6 +103,7 @@
           # 59010
           # 59011
           53149 # Minecraft
+          34197 # Factorio
         ];
 
         allowedTCPPortRanges = [
