@@ -3,8 +3,18 @@
   inputs,
   ...
 }: {
-  perSystem = {pkgs, lib, config, ...}: let
-    
+  perSystem = {lib, system, config, ...}: let
+    pkgs = import inputs.nixpkgs {
+        inherit system;
+
+        config.allowUnfree = true;
+
+        overlays = [
+          self.overlays.stable-packages
+        ];
+      };
+
+   
     mkMenu = menu: let
       configFile = pkgs.writeText "config.yaml"
       (pkgs.lib.generators.toYAML {} {

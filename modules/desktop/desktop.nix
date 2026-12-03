@@ -64,7 +64,7 @@
       wineWow64Packages.stable # support both 32-bit and 64-bit applications
       winetricks # winetricks (all versions)
       vscode # Text editor
-      xwayland-satellite # Xwayland for niri 
+      stable.xwayland-satellite # Xwayland for niri 
       chatterino7 # Twitch chat
       papers # Books reader
       transmission_4-gtk
