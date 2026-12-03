@@ -16,11 +16,16 @@
 
         extraConfig = ''
           keybinds {
+            unbind "Alt Left"
+            unbind "Alt Down"
+            unbind "Alt Up"
+            unbind "Alt Right" 
+
             locked {
-            bind "Alt h" "Alt Left" { MoveFocusOrTab "Left"; }
-            bind "Alt j" "Alt Down" { MoveFocus "Down"; }
-            bind "Alt k" "Alt Up" { MoveFocus "Up"; }
-            bind "Alt l" "Alt Right" { MoveFocusOrTab "Right"; }
+            bind "Alt h" { MoveFocusOrTab "Left"; }
+            bind "Alt j" { MoveFocus "Down"; }
+            bind "Alt k" { MoveFocus "Up"; }
+            bind "Alt l" { MoveFocusOrTab "Right"; }
             }
           }
         '';
