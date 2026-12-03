@@ -58,7 +58,28 @@
 
       noctalia-shell ipc call toast send \
       "{\"title\":\"Перевод\",\"body\":\"$TRANS\"}"
-      ''; 
+      '';
+
+    execOrFocus = pkgs.writeShellScriptBin "exec-or-focus" ''
+      set -euo pipefail
+
+      if [[ $# -ne 2 ]]; then
+        echo "Usage: <app_id> <execute>" >&2
+        exit 1
+      fi
+
+      APP_ID="$1"
+      EXECUTE="$2"
+
+      WINDOW_ID=$(niri msg -j windows | jq -r --arg app "$APP_ID" '[.[] | select(.app_id == $app)] | first | .id // empty')
+      
+      if [[ -z "$WINDOW_ID" ]]; then
+        echo "Окно с app_id '$APP_ID' не найдено" >&2
+        exec $EXECUTE
+        exit 1
+      fi
+        niri msg action focus-window --id "$WINDOW_ID"
+    '';
     
     conf =
       pkgs.writeTextFile {
@@ -71,6 +92,7 @@
         spawn-at-startup "zen-twilight"
         spawn-at-startup "steam"
         spawn-at-startup "discord"
+        spawn-at-startup "pavucontrol"
 
         input {
           keyboard {
@@ -265,7 +287,7 @@
                 {
                   key = "e";
                   desc = "Files";
-                  cmd = "nautilus";
+                  cmd = "sh -c '${lib.getExe execOrFocus} org.gnome.Nautilus nautilus'";
                 }
                 {
                   key = "b";
@@ -273,50 +295,50 @@
                   submenu = [
                     {
                       key = "b";
-                      desc = "Default browser";
+                      desc = "Whiteside";
                       cmd = "zen-twilight -P whiteside";
                     }
                     {
                       key = "v";
-                      desc = "Default VPN browser";
-                      cmd = "alacritty -T \"Password to enter the namespace\" -e exec-in-namespace ns_vpn zen-twilight -P darkside";
+                      desc = "Darkside";
+                      cmd = "zen-twilight -P darkside";
                     }
                   ];
                 }
                 {
                   key = "s";
                   desc = "Steam";
-                  cmd = "steam";
+                  cmd = "sh -c '${lib.getExe execOrFocus} steam steam'";
                 }
                 {
                   key = "r";
                   desc = "Sound Control";
-                  cmd = "pavucontrol";
+                  cmd = "sh -c '${lib.getExe execOrFocus} org.pulseaudio.pavucontrol pavucontrol'";
                 }
                 {
                   key = "o";
                   desc = "Obsidian";
-                  cmd = "obsidian";
+                  cmd = "sh -c '${lib.getExe execOrFocus} md.Obsidian obsidian'";
                 }
                 {
                   key = "t";
                   desc = "Telegram";
-                  cmd = "Telegram";
+                  cmd = "sh -c '${lib.getExe execOrFocus} org.telegram.desktop telegram'";
                 }
                 {
                   key = "d";
                   desc = "Discord";
-                  cmd = "discord";
+                  cmd = "sh -c '${lib.getExe execOrFocus} discord discord'";
                 }
                 {
                   key = "c";
                   desc = "Chatterino";
-                  cmd = "chatterino";
+                  cmd = "sh -c '${lib.getExe execOrFocus} com.chatterino. chatterino'";
                 }
                 {
                   key = "m";
                   desc = "Yandex Music";
-                  cmd = "yandex-music";
+                  cmd = "sh -c '${lib.getExe execOrFocus} YandexMusic yandex-music'";
                 }
               ];
             }
@@ -402,7 +424,6 @@
       workspace "music" { open-on-output "HDMI-A-1"; }
 
       window-rule {
-        open-focused true
         draw-border-with-background false
         geometry-corner-radius 5.000000 5.000000 5.000000 5.000000
         clip-to-geometry true
@@ -442,14 +463,11 @@
         match app-id="Alacritty" title="Bluetoothctl"
         match app-id="Alacritty" title="Nmtui"
         match app-id="Alacritty" title="Password to enter the namespace"
-        match app-id="org.pulseaudio.pavucontrol" title="Volume Control"
         open-floating true
       }
 
       window-rule {
         match app-id="zen-twilight"
-        match app-id="electron"
-        match app-id="yandex-music"
         open-on-workspace "media"
       }
 
@@ -475,24 +493,14 @@
       window-rule {
         match app-id="electron"
         match app-id="yandex-music"
+        match app-id="YandexMusic"
+        match app-id="org.pulseaudio.pavucontrol" title="Volume Control"
         open-on-workspace "music"
       }
 
       window-rule {
         match app-id="steam" title=r#"^notificationtoasts_\d+_desktop$"#
         default-floating-position x=0 y=0 relative-to="bottom-right"
-      }
-
-      window-rule {
-        match app-id=".blueman-manager-wrapped"
-        match app-id="nm-connection-editor"
-        match app-id="com.saivert.pwvucontrol"
-        match app-id="org.pipewire.Helvum"
-        match app-id="com.github.wwmm.easyeffects"
-        match app-id="wdisplays"
-        match app-id="qalculate-gtk"
-        match title="Syncthing Tray"
-        open-floating true
       }
 
       window-rule {
@@ -503,6 +511,7 @@
 
       window-rule {
         match app-id="steam" title="Steam"
+        match app-id="org.pulseaudio.pavucontrol" title="Volume Control"
         match app-id="zen-twilight"
         match app-id="org.telegram.desktop"
         open-maximized true
@@ -549,7 +558,7 @@
       }
 
       gestures { hot-corners { off; }; }
-      xwayland-satellite { path "${pkgs.lib.getExe pkgs.xwayland-satellite}";}
+      xwayland-satellite { path "${pkgs.lib.getExe pkgs.stable.xwayland-satellite}";}
 
       animations {
         slowdown 0.5
