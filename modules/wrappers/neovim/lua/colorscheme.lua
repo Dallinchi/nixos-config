@@ -21,7 +21,7 @@ local COLORSCHEME = {
     cyan = "#95E6CB",
     blue2 = "#73D0FF",
 
-    bg = "#0A0E14",
+    bg = "#000000",
     fg = "#E6E1CF",
 
     orange = "#FF8F40",
